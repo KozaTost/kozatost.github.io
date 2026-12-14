@@ -3,7 +3,7 @@
 //  Günlük değişiklikler için bu dosyaya dokunmaya gerek yok; tabloyu düzenle.
 //
 //  Tablonun "Web'de yayınla" ile alınan CSV linki:
-window.SHEET_CSV_URL = "";
+window.SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQIW_Lk5V6SwtVcUIHJC-eDnaLbABnwmhchihMWMWB81az7xFROcnhmwBSlq6KlVktEfp8M8ChlGOWP/pub?gid=0&single=true&output=csv";
 //
 //  Aşağıdaki MENU ve CAMPAIGNS sadece YEDEK: tablo hiç açılamazsa ve
 //  telefon menüyü daha önce hiç görmemişse bunlar gösterilir.

@@ -109,6 +109,7 @@
     background: var(--beton);
     display: block;
   }
+  .thumb.bos { object-fit: contain; padding: 6px; }
   .item.out .thumb { filter: grayscale(1); opacity: .5; }
   .item.out .name, .item.out .desc { color: #B3AEAA; }
   .item.out .price { color: #B3AEAA; text-decoration: line-through; }
@@ -185,10 +186,13 @@
   const itemHtml = (it, withPhoto = true) => {
     const out = it.available === false;
     const hasPrice = typeof it.price === "number";
-    const src = withPhoto ? imgSrc(it.img) : "";
+    // Fotoğraf yoksa ya da açılmazsa karede logo görünür
+    const photo = withPhoto ? imgSrc(it.img) : "";
+    const src = withPhoto ? (photo || shop.logo) : "";
+    const fallback = `this.onerror=null;this.src='${esc(shop.logo)}';this.classList.add('bos')`;
     return `
       <div class="item${out ? " out" : ""}${src ? " has-photo" : ""}">
-        ${src ? `<img class="thumb" src="${esc(src)}" alt="${esc(it.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}
+        ${src ? `<img class="thumb${photo ? "" : " bos"}" src="${esc(src)}" alt="${photo ? esc(it.name) : ""}" loading="lazy" referrerpolicy="no-referrer" onerror="${fallback}">` : ""}
         <div class="text">
           <div class="row">
             <span class="name">${esc(it.name)}</span>

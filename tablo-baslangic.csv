@@ -1,0 +1,19 @@
+Kategori,Ürün,Açıklama,Fiyat,Durum
+Kampanya,Tost + Çay,Herhangi bir tost ve bir çay,150,var
+Tostlar,Kaşarlı Tost,Bol kaşar,120,var
+Tostlar,Sucuklu Kaşarlı Tost,"Sucuk, kaşar",150,var
+Tostlar,Karışık Tost,"Sucuk, salam, kaşar, domates",165,var
+Tostlar,Ayvalık Tostu,"Sucuk, salam, kaşar, turşu, domates, ketçap, mayonez",190,var
+Tostlar,Beyaz Peynirli Tost,"Beyaz peynir, domates, kekik",130,var
+Tostlar,Kavurmalı Tost,"Kavurma, kaşar",220,var
+Yanına,Patates Kızartması,,75,var
+Yanına,Turşu Tabağı,,40,var
+Sıcak İçecekler,Çay,,20,var
+Sıcak İçecekler,Türk Kahvesi,,60,var
+Sıcak İçecekler,Filtre Kahve,,80,var
+Soğuk İçecekler,Ayran,,35,var
+Soğuk İçecekler,Limonata,Ev yapımı,60,var
+Soğuk İçecekler,Soğuk Kahve,,95,var
+Soğuk İçecekler,Kola,33 cl,50,var
+Soğuk İçecekler,Su,,15,var
+Soğuk İçecekler,Taze Portakal Suyu,,90,yok

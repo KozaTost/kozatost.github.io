@@ -1,8 +1,14 @@
 // =====================================================================
-//  MENÜ VERİSİ — Sadece bu dosyayı düzenleyerek menüyü değiştirebilirsin.
+//  ÜRÜNLER, FİYATLAR VE KAMPANYALAR ARTIK GOOGLE TABLOSUNDAN GELİR.
+//  Günlük değişiklikler için bu dosyaya dokunmaya gerek yok; tabloyu düzenle.
 //
-//  DİKKAT: Aşağıdaki ürünler ve fiyatlar ÖRNEKTİR. Koza Tost'un gerçek
-//  ürünleri belli olunca bunların yerine yazılacak.
+//  Tablonun "Web'de yayınla" ile alınan CSV linki:
+window.SHEET_CSV_URL = "";
+//
+//  Aşağıdaki MENU ve CAMPAIGNS sadece YEDEK: tablo hiç açılamazsa ve
+//  telefon menüyü daha önce hiç görmemişse bunlar gösterilir.
+//
+//  DİKKAT: Aşağıdaki ürünler ve fiyatlar ÖRNEKTİR.
 //
 //  - Fiyatı değiştirmek için "price" sayısını değiştir.
 //    Fiyat henüz belli değilse price satırını hiç yazma; ürün fiyatsız görünür.

@@ -149,7 +149,7 @@
 
 <script src="menu.js"></script>
 <script>
-  const shop = window.SHOP, menu = window.MENU, campaigns = window.CAMPAIGNS || [];
+  const shop = window.SHOP;
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
   const money = n => n.toLocaleString("tr-TR") + " " + shop.currency;
 
@@ -173,19 +173,110 @@
       </div>`;
   };
 
-  if (campaigns.length) {
-    document.getElementById("kampanya").innerHTML =
-      `<div class="kampanya"><h2>Kampanya</h2>${campaigns.map(itemHtml).join("")}</div>`;
-  }
-
   const tabs = document.getElementById("tabs");
   const main = document.getElementById("menu");
-  menu.forEach((cat, i) => {
-    const id = "k" + i;
-    tabs.insertAdjacentHTML("beforeend", `<a href="#${id}" data-id="${id}">${esc(cat.category)}</a>`);
-    main.insertAdjacentHTML("beforeend",
-      `<section id="${id}"><h2>${esc(cat.category)}</h2>${cat.items.map(itemHtml).join("")}</section>`);
-  });
+  let sections = [];
+
+  // Menüyü ekrana çizer. Tablodan yeni veri gelince tekrar çağrılır.
+  function render({ menu, campaigns }) {
+    document.getElementById("kampanya").innerHTML = campaigns.length
+      ? `<div class="kampanya"><h2>Kampanya</h2>${campaigns.map(itemHtml).join("")}</div>` : "";
+    tabs.innerHTML = "";
+    main.innerHTML = "";
+    menu.forEach((cat, i) => {
+      const id = "k" + i;
+      tabs.insertAdjacentHTML("beforeend", `<a href="#${id}" data-id="${id}">${esc(cat.category)}</a>`);
+      main.insertAdjacentHTML("beforeend",
+        `<section id="${id}"><h2>${esc(cat.category)}</h2>${cat.items.map(itemHtml).join("")}</section>`);
+    });
+    sections = [...main.querySelectorAll("section")];
+    current = null;
+    update();
+  }
+
+  // ---------- Google E-Tablolar'dan okuma ----------
+
+  // CSV metnini satır ve hücrelere ayırır (tırnak içindeki virgülleri bozmadan)
+  function parseCSV(text) {
+    const rows = []; let row = [], cell = "", q = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) {
+        if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+        else if (c === '"') q = false;
+        else cell += c;
+      } else if (c === '"') q = true;
+      else if (c === ",") { row.push(cell); cell = ""; }
+      else if (c === "\n" || c === "\r") {
+        if (c === "\r" && text[i + 1] === "\n") i++;
+        row.push(cell); rows.push(row); row = []; cell = "";
+      } else cell += c;
+    }
+    if (cell || row.length) { row.push(cell); rows.push(row); }
+    return rows;
+  }
+
+  // "Ürün", "urun", "ÜRÜN" hepsini aynı başlık say
+  const norm = s => String(s || "").trim().toLocaleLowerCase("tr-TR")
+    .replace(/ı/g, "i").normalize("NFD").replace(/[̀-ͯ]/g, "");
+
+  // "120", "120 TL", "1.250", "12,50" gibi yazımları sayıya çevirir; olmazsa fiyatsız bırakır
+  function parsePrice(v) {
+    let s = String(v || "").replace(/tl|₺|\s/gi, "");
+    if (!s) return undefined;
+    if (s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
+    else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "");
+    const n = Number(s);
+    return Number.isFinite(n) && n >= 0 ? n : undefined;
+  }
+
+  function fromRows(rows) {
+    const head = (rows.shift() || []).map(norm);
+    const col = name => head.indexOf(name);
+    const C = { kat: col("kategori"), urun: col("urun"), acik: col("aciklama"), fiyat: col("fiyat"), durum: col("durum") };
+    if (C.urun < 0) throw new Error("Tabloda 'Ürün' sütunu bulunamadı");
+
+    const menu = [], campaigns = [], byName = {};
+    let lastCat = "";
+    for (const r of rows) {
+      const name = (r[C.urun] || "").trim();
+      const cat = (C.kat >= 0 && (r[C.kat] || "").trim()) || lastCat;
+      lastCat = cat;
+      if (!name || !cat) continue;
+      const durum = C.durum >= 0 ? norm(r[C.durum]) : "";
+      if (["gizle", "gizli"].includes(durum)) continue;
+      const item = {
+        name,
+        desc: C.acik >= 0 ? (r[C.acik] || "").trim() : "",
+        price: C.fiyat >= 0 ? parsePrice(r[C.fiyat]) : undefined,
+        available: !["yok", "bitti", "tukendi", "hayir"].includes(durum)
+      };
+      if (norm(cat) === "kampanya") { campaigns.push(item); continue; }
+      if (!byName[cat]) { byName[cat] = { category: cat, items: [] }; menu.push(byName[cat]); }
+      byName[cat].items.push(item);
+    }
+    return { menu, campaigns };
+  }
+
+  // 1) Hemen göster: en son tablodan gelen menü, o yoksa menu.js'teki yedek
+  const CACHE = "kozaMenu-v1";
+  let first = { menu: window.MENU || [], campaigns: window.CAMPAIGNS || [] };
+  try { const c = JSON.parse(localStorage.getItem(CACHE)); if (c && c.menu && c.menu.length) first = c; } catch (e) {}
+
+  // 2) Arkada tablodan güncelini çek; gelirse menüyü yenile ve sakla
+  function loadSheet() {
+    const url = window.SHEET_CSV_URL;
+    if (!url) return;
+    fetch(url + (url.includes("?") ? "&" : "?") + "t=" + Date.now(), { cache: "no-store" })
+      .then(r => r.ok ? r.text() : Promise.reject(new Error("HTTP " + r.status)))
+      .then(text => {
+        const data = fromRows(parseCSV(text));
+        if (!data.menu.length && !data.campaigns.length) throw new Error("Tablo boş");
+        render(data);
+        try { localStorage.setItem(CACHE, JSON.stringify(data)); } catch (e) {}
+      })
+      .catch(err => console.warn("Menü tablosu okunamadı, kayıtlı menü gösteriliyor:", err));
+  }
 
   // Ekranda hangi kategori varsa üst çubukta onu işaretle
   let current = null;
@@ -198,16 +289,18 @@
       if (on) tabs.scrollTo({ left: a.offsetLeft - 22, behavior: "smooth" });
     });
   };
-  const sections = [...main.querySelectorAll("section")];
-  const update = () => {
+  function update() {
+    if (!sections.length) return;
     // Sayfanın en altına gelindiyse son kategori seçili olsun
     const atBottom = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
     let id = sections[0].id;
     for (const s of sections) if (s.getBoundingClientRect().top <= 90) id = s.id;
     mark(atBottom ? sections[sections.length - 1].id : id);
-  };
+  }
   addEventListener("scroll", update, { passive: true });
-  update();
+
+  render(first);
+  loadSheet();
 </script>
 </body>
 </html>

@@ -100,7 +100,16 @@
   .price { font-weight: 600; font-size: 17px; color: var(--bordo); white-space: nowrap; font-variant-numeric: tabular-nums; }
   .desc { margin: 3px 0 0; color: var(--soluk); font-size: 14.5px; max-width: 44ch; }
   .note { color: var(--bordo); margin-left: 6px; }
-  .photo { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; margin-top: 10px; display: block; border-radius: 4px; }
+  /* Ürün fotoğrafı: solda küçük kare. Fotoğraf hangi oranda olursa olsun ortasından kare kırpılır. */
+  .item.has-photo { display: flex; gap: 14px; align-items: flex-start; }
+  .text { flex: 1; min-width: 0; }
+  .thumb {
+    flex: 0 0 76px; width: 76px; height: 76px;
+    object-fit: cover; border-radius: 4px;
+    background: var(--beton);
+    display: block;
+  }
+  .item.out .thumb { filter: grayscale(1); opacity: .5; }
   .item.out .name, .item.out .desc { color: #B3AEAA; }
   .item.out .price { color: #B3AEAA; text-decoration: line-through; }
 
@@ -159,17 +168,34 @@
   logo.src = shop.logo;
   logo.alt = shop.name + " logosu";
 
-  const itemHtml = it => {
+  // Tabloya yapıştırılan resim linkini sayfada gösterilebilir resim adresine çevirir.
+  // Google Drive paylaşım linki ("drive.google.com/file/d/.../view") Drive'ın küçük resim adresine dönüşür.
+  function imgSrc(v) {
+    const s = String(v || "").trim();
+    if (!s) return "";
+    if (/google\.com/.test(s)) {
+      const m = s.match(/\/d\/([\w-]{20,})/) || s.match(/[?&]id=([\w-]{20,})/);
+      return m ? `https://drive.google.com/thumbnail?id=${m[1]}&sz=w400` : "";
+    }
+    if (/^https?:\/\//i.test(s) || /^images\//.test(s)) return s;
+    return "";
+  }
+
+  // withPhoto: kampanya kutusunda fotoğraf gösterilmez
+  const itemHtml = (it, withPhoto = true) => {
     const out = it.available === false;
     const hasPrice = typeof it.price === "number";
+    const src = withPhoto ? imgSrc(it.img) : "";
     return `
-      <div class="item${out ? " out" : ""}">
-        <div class="row">
-          <span class="name">${esc(it.name)}</span>
-          ${hasPrice ? `<span class="dots"></span><span class="price">${money(it.price)}</span>` : ""}
+      <div class="item${out ? " out" : ""}${src ? " has-photo" : ""}">
+        ${src ? `<img class="thumb" src="${esc(src)}" alt="${esc(it.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}
+        <div class="text">
+          <div class="row">
+            <span class="name">${esc(it.name)}</span>
+            ${hasPrice ? `<span class="dots"></span><span class="price">${money(it.price)}</span>` : ""}
+          </div>
+          ${it.desc || out ? `<p class="desc">${esc(it.desc || "")}${out ? `<span class="note">bugün yok</span>` : ""}</p>` : ""}
         </div>
-        ${it.desc || out ? `<p class="desc">${esc(it.desc || "")}${out ? `<span class="note">bugün yok</span>` : ""}</p>` : ""}
-        ${it.img ? `<img class="photo" src="${esc(it.img)}" alt="${esc(it.name)}" loading="lazy">` : ""}
       </div>`;
   };
 
@@ -180,14 +206,14 @@
   // Menüyü ekrana çizer. Tablodan yeni veri gelince tekrar çağrılır.
   function render({ menu, campaigns }) {
     document.getElementById("kampanya").innerHTML = campaigns.length
-      ? `<div class="kampanya"><h2>Kampanya</h2>${campaigns.map(itemHtml).join("")}</div>` : "";
+      ? `<div class="kampanya"><h2>Kampanya</h2>${campaigns.map(c => itemHtml(c, false)).join("")}</div>` : "";
     tabs.innerHTML = "";
     main.innerHTML = "";
     menu.forEach((cat, i) => {
       const id = "k" + i;
       tabs.insertAdjacentHTML("beforeend", `<a href="#${id}" data-id="${id}">${esc(cat.category)}</a>`);
       main.insertAdjacentHTML("beforeend",
-        `<section id="${id}"><h2>${esc(cat.category)}</h2>${cat.items.map(itemHtml).join("")}</section>`);
+        `<section id="${id}"><h2>${esc(cat.category)}</h2>${cat.items.map(it => itemHtml(it)).join("")}</section>`);
     });
     sections = [...main.querySelectorAll("section")];
     current = null;
@@ -233,7 +259,9 @@
   function fromRows(rows) {
     const head = (rows.shift() || []).map(norm);
     const col = name => head.indexOf(name);
-    const C = { kat: col("kategori"), urun: col("urun"), acik: col("aciklama"), fiyat: col("fiyat"), durum: col("durum") };
+    const anyCol = (...names) => names.map(col).find(i => i >= 0) ?? -1;
+    const C = { kat: col("kategori"), urun: col("urun"), acik: col("aciklama"), fiyat: col("fiyat"), durum: col("durum"),
+                resim: anyCol("resim", "fotograf", "foto", "gorsel") };
     if (C.urun < 0) throw new Error("Tabloda 'Ürün' sütunu bulunamadı");
 
     const menu = [], campaigns = [], byName = {};
@@ -248,6 +276,7 @@
       const item = {
         name,
         desc: C.acik >= 0 ? (r[C.acik] || "").trim() : "",
+        img: C.resim >= 0 ? (r[C.resim] || "").trim() : "",
         price: C.fiyat >= 0 ? parsePrice(r[C.fiyat]) : undefined,
         available: !["yok", "bitti", "tukendi", "hayir"].includes(durum)
       };

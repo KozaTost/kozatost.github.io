@@ -1,6 +1,8 @@
 // =====================================================================
-//  ÜRÜNLER, FİYATLAR VE KAMPANYALAR ARTIK GOOGLE TABLOSUNDAN GELİR.
+//  ÜRÜNLER, FİYATLAR, KAMPANYALAR VE FOTOĞRAFLAR ARTIK GOOGLE TABLOSUNDAN GELİR.
 //  Günlük değişiklikler için bu dosyaya dokunmaya gerek yok; tabloyu düzenle.
+//  Tablo sütunları: Kategori, Ürün, Açıklama, Fiyat, Durum, Resim
+//  Resim: Google Drive'daki fotoğrafın paylaşım linki ("Bağlantıya sahip olan herkes" açık olmalı).
 //
 //  Tablonun "Web'de yayınla" ile alınan CSV linki:
 window.SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQIW_Lk5V6SwtVcUIHJC-eDnaLbABnwmhchihMWMWB81az7xFROcnhmwBSlq6KlVktEfp8M8ChlGOWP/pub?gid=0&single=true&output=csv";

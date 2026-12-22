@@ -284,9 +284,11 @@
         price: C.fiyat >= 0 ? parsePrice(r[C.fiyat]) : undefined,
         available: !["yok", "bitti", "tukendi", "hayir"].includes(durum)
       };
-      if (norm(cat) === "kampanya") { campaigns.push(item); continue; }
-      if (!byName[cat]) { byName[cat] = { category: cat, items: [] }; menu.push(byName[cat]); }
-      byName[cat].items.push(item);
+      // Büyük/küçük harf ve boşluk farkı olsa da aynı kategori tek bölümde toplanır
+      const key = norm(cat).replace(/\s+/g, " ").trim();
+      if (key === "kampanya") { campaigns.push(item); continue; }
+      if (!byName[key]) { byName[key] = { category: cat, items: [] }; menu.push(byName[key]); }
+      byName[key].items.push(item);
     }
     return { menu, campaigns };
   }

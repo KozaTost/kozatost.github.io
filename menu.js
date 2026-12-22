@@ -4,8 +4,9 @@
 //  Tablo sütunları: Kategori, Ürün, Açıklama, Fiyat, Durum, Resim
 //  Resim: Google Drive'daki fotoğrafın paylaşım linki ("Bağlantıya sahip olan herkes" açık olmalı).
 //
-//  Tablonun "Web'de yayınla" ile alınan CSV linki:
-window.SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQIW_Lk5V6SwtVcUIHJC-eDnaLbABnwmhchihMWMWB81az7xFROcnhmwBSlq6KlVktEfp8M8ChlGOWP/pub?gid=0&single=true&output=csv";
+//  Tablo dükkân sahibinin Google hesabında. Paylaşımı "Bağlantıya sahip olan herkes: Görüntüleyen"
+//  olarak kalmalı; kapatılırsa menü güncellenmez, "Düzenleyen" yapılırsa herkes menüyü değiştirebilir.
+window.SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1yVQgWMsVhgnhL4hXT2SCMvmgFXA2TX0_0mPJWTs1Vko/export?format=csv&gid=0";
 //
 //  Aşağıdaki MENU ve CAMPAIGNS sadece YEDEK: tablo hiç açılamazsa ve
 //  telefon menüyü daha önce hiç görmemişse bunlar gösterilir.
